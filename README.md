@@ -153,7 +153,7 @@ Usage of editor:
   -toolbarvarfgcolor int
     	Important toolbar variable foreground color. 0 keeps the foreground unchanged; 0x1 disables an explicit color; ex: 0x008b00=green.
   -usemultikey
-    	Deprecated and ignored; Multi_key is detected automatically. Remove this option.
+    	deprecated and ignored; Multi_key is detected automatically
   -version
     	output version and exit
   -wraplineindenttabs float
@@ -730,14 +730,18 @@ The measuring of space is done as follows:
 	- Acme editor: https://www.youtube.com/watch?v=dP1xVpMPn8M 
 
 ## Releases
-- 2026/??/??: v3.15.0 (in development)
+- 2026/12/07: v3.15.0 (in development; 79 commits so far)
 	- added `FindFiles` with recursive searches, open-row filename flashes and `ctrl`+`shift`+`f`
-	- added row-specific `$fontFallback` fonts
-	- limited variable highlighting to effective scopes and disabled menu variable definitions
-	- added terminal F1-F12 support with modifiers
-	- added OSC 52 clipboard and primary-selection writes
-	- added contextual textarea actions with `ctrl`+`buttonRight` (#97)
-	- added more terminal query replies 
+	- added row-specific `$fontFallback` fonts and limited variable highlighting to effective scopes
+	- added contextual textarea actions and `Run -textareaSelection`, with reliable multiline script and argument reruns (#97)
+	- added `Open -rowForceNew` and support for opening paths without an active row (#103, #119)
+	- added recent-save ordering for sessions and `ResetMainMenu`
+	- improved XKB layout, dead-key and Compose handling; deprecated `-usemultikey` (#82, #83, #95)
+	- added terminal F1-F12 keys, automatic mouse ownership and X10 mouse reporting
+	- added OSC 52 clipboard writes and `shift`+`insert` paste from the primary selection (#118)
+	- improved terminal query replies, PID messages, color restoration and margin handling
+	- improved row-wheel resizing, DPI-scaled separators and floating menu layout (#88, #90, #96, #115)
+	- improved OpenBSD shared-memory compatibility and buffer handling (#84)
 - 2026/07/17: v3.14.0 (69 commits)
 	- improved terminal emulator correctness for wrapping, alternate-buffer line wrap, mouse wheel forwarding, Shift+Tab, DECST8C and CSI private/intermediate parsing
 	- improved terminal rendering and scrollback handling for double-width runes, wide placeholders, fallback fonts, visual cursor preservation and terminal-specific line wrapping
