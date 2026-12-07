@@ -1,9 +1,10 @@
 package xinput
 
 import (
+	"unicode/utf8"
+
 	"github.com/jezek/xgb/xproto"
 	"github.com/jmigpin/editor/util/uiutil/event"
-	"unicode/utf8"
 )
 
 // Constants from /usr/include/X11/keysymdef.h
