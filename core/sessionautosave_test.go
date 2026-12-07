@@ -101,6 +101,31 @@ func TestSaveSessionNameFromPart(t *testing.T) {
 	}
 }
 
+func TestDeleteSessionNameFromPart(t *testing.T) {
+	for _, test := range []struct {
+		src     string
+		name    string
+		errText string
+	}{
+		{"DeleteSession aa", "aa", ""},
+		{"DeleteSession -- -auto", "-auto", ""},
+		{"DeleteSession -auto", "", "flag provided but not defined: -auto"},
+		{"DeleteSession -auto aa", "", "flag provided but not defined: -auto"},
+		{"DeleteSession", "", "missing session name"},
+		{"DeleteSession aa bb", "", "too many arguments"},
+	} {
+		part := toolbarparser.Parse(test.src).Parts[0]
+		name, err := deleteSessionNameFromPart(part)
+		if test.errText != "" {
+			if err == nil || !strings.Contains(err.Error(), test.errText) {
+				t.Fatalf("%q: got %v, want %q", test.src, err, test.errText)
+			}
+		} else if err != nil || name != test.name {
+			t.Fatalf("%q: got %q, %v; want %q", test.src, name, err, test.name)
+		}
+	}
+}
+
 func TestPartHasAutoFlag(t *testing.T) {
 	tests := []struct {
 		src  string

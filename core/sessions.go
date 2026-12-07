@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -527,10 +528,10 @@ func DeleteSession(ed *Editor, part *toolbarparser.Part) {
 	}
 }
 func deleteSession(ed *Editor, part *toolbarparser.Part) error {
-	if len(part.Args) != 2 {
-		return fmt.Errorf("deletesession: missing session name")
+	sessionName, err := deleteSessionNameFromPart(part)
+	if err != nil {
+		return err
 	}
-	sessionName := part.Args[1].String()
 	ss, err := ed.loadSessions()
 	if err != nil {
 		return err
@@ -548,6 +549,22 @@ func deleteSession(ed *Editor, part *toolbarparser.Part) error {
 		return fmt.Errorf("deletesession: session not found: %v", sessionName)
 	}
 	return ed.saveSessions(ss)
+}
+
+func deleteSessionNameFromPart(part *toolbarparser.Part) (string, error) {
+	fs := flag.NewFlagSet("DeleteSession", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	if err := fs.Parse(part.ArgsStrings()[1:]); err != nil {
+		return "", fmt.Errorf("deletesession: %w", err)
+	}
+	switch fs.NArg() {
+	case 0:
+		return "", fmt.Errorf("deletesession: missing session name")
+	case 1:
+		return fs.Arg(0), nil
+	default:
+		return "", fmt.Errorf("deletesession: too many arguments")
+	}
 }
 
 //----------
