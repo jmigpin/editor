@@ -258,11 +258,13 @@ These commands run on a row toolbar, or on the top toolbar with the active-row.
 
 - `Run -textareaSelection`: runs the selected text in the row textarea without changing it. Internal or plugin commands run in the row context; other commands open in a new terminal row. The button menu provides `Run -h`.
 - `Run -script <script>`: runs a shell script in the current directory row, or opens a directory row when invoked from a file row. Multiline scripts opened in a terminal row use this command in the toolbar so they can be run again without changing their contents.
-- `Run -shellArgs -- <command> [args...]`: runs a shell command with separate arguments. Terminal rows opened with `Open -terminalemu` use this form in their toolbar when a plain command would not preserve argument boundaries or shell syntax on rerun.
+- `Run -shellArgs -- <command> [args...]`: runs a shell command with separate arguments. Terminal rows opened with `OpenTerminalEmu` use this form in their toolbar when a plain command would not preserve argument boundaries or shell syntax on rerun.
 - `NewFile [-p] <name>`: create and open a new file at the row directory; `-p` creates missing parent directories. Fails if the file already exists.
-- `Open [-row|-terminal|-terminalemu] [-rowForceNew] [name] [args]`: open file or directory. `-row` is the default and reuses a suitable open row or creates one if needed; `-rowForceNew` always creates a new row and works only in row mode. Other modes open an external terminal or internal terminal emulator; without `name`, they use the active row. Relative paths are resolved from the active row directory. The old `-external` and `-filemanager` modes remain available but are deprecated.
+- `Open [-row] [-rowForceNew] <name>`: open a file or directory in an editor row. `-row` is the default and reuses a suitable open row or creates one if needed; `-rowForceNew` always creates a new row. Relative paths use the active row directory. The old `-external`, `-filemanager`, `-terminal`, and `-terminalemu` modes remain available but are deprecated.
 - `OpenExternal [path or URI]`: open with the preferred external application. Without an argument, uses the active row's name.
 - `OpenFilemanager [path]`: open the external file manager at a directory, or at the directory containing a file. Without a path, uses the active row's directory or the working directory.
+- `OpenTerminalExternal [-path path]`: open an external terminal at the given directory, or the directory containing a file. `OpenTerminal` remains an alias.
+- `OpenTerminalEmu [-path path] [command args...]`: open an internal terminal emulator and optionally run a command. Both terminal commands use the active row's directory or working directory when `-path` is omitted.
 - `Save`: save file
 - `Reload`: reload content
 - `CloseRow`: close row
@@ -498,7 +500,7 @@ Usage of GoDebug run:
 The editor includes a built-in terminal emulator that runs directly inside a row.
 Opening a terminal row:
 
-Run `Open -terminalemu` from the toolbar — opens a new row with a shell at the active row's directory. Optional arguments can be passed to run a specific command (e.g. `Open -terminalemu . top`).
+Run `OpenTerminalEmu` from the toolbar — opens a new row with a shell at the active row's directory. Optional arguments can be passed to run a specific command (e.g. `OpenTerminalEmu -path . top`).
 Or use the `$terminal=emu` internal variable in any row toolbar, causing commands run in that row to execute in a PTY (pseudo-terminal) instead of a regular pipe. This is useful when running programs that require a real terminal (e.g. interactive CLI tools, programs that check isatty).
 It supports automatic visual wrapping, double-width runes, fallback fonts and logical output preservation during window resizing. Mouse-wheel events can be forwarded to terminal applications, and middle-click pastes the primary selection while keyboard forwarding is enabled.
 

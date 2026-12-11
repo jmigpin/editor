@@ -42,6 +42,22 @@ func OpenExternal(args *core.InternalCmdArgs) error {
 	return openExternalPath(args, path)
 }
 
+func OpenTerminalExternal(args *core.InternalCmdArgs) error {
+	path, _, err := parseOpenTerminalOptions(args.Part, false)
+	if err != nil {
+		return err
+	}
+	return openTerminalPath(args, path)
+}
+
+func OpenTerminalEmu(args *core.InternalCmdArgs) error {
+	path, shellArgs, err := parseOpenTerminalOptions(args.Part, true)
+	if err != nil {
+		return err
+	}
+	return openTerminalEmuPath(args, path, shellArgs)
+}
+
 func openRun(args *core.InternalCmdArgs, opts *openOptions) error {
 	switch {
 	case opts.rowMode:
@@ -76,9 +92,9 @@ func parseOpenOptions(part *toolbarparser.Part) (*openOptions, error) {
 	fs := flag.NewFlagSet("Open", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Open [mode] [path] [command args...]")
-		fmt.Fprintln(fs.Output(), "The path is required in row mode (the default). In external mode, an omitted path uses the active row's name. In filemanager and terminal modes, it uses the active row's directory or the working directory.")
-		fmt.Fprintln(fs.Output(), "Relative paths use the active row's directory or the working directory. Only terminalemu accepts command arguments after the path.")
+		fmt.Fprintln(fs.Output(), "Open [-row] [-rowForceNew] <path>")
+		fmt.Fprintln(fs.Output(), "Opens a file or directory in an editor row. Relative paths use the active row's directory or the working directory.")
+		fmt.Fprintln(fs.Output(), "Deprecated modes remain available for saved commands; -terminalemu treats its first argument as a path and the rest as command arguments.")
 		fs.PrintDefaults()
 	}
 	opts := &openOptions{}
@@ -86,8 +102,8 @@ func parseOpenOptions(part *toolbarparser.Part) (*openOptions, error) {
 	fs.BoolVar(&opts.rowForceNew, "rowForceNew", false, "always open a new row (only in row mode)")
 	fs.BoolVar(&opts.externalMode, "external", false, "deprecated: use OpenExternal [path or URI]")
 	fs.BoolVar(&opts.filemanagerMode, "filemanager", false, "deprecated: use OpenFilemanager [path]")
-	fs.BoolVar(&opts.terminalMode, "terminal", false, "open an external terminal at the path directory")
-	fs.BoolVar(&opts.terminalEmuMode, "terminalemu", false, "open an internal terminal emulator at the path directory")
+	fs.BoolVar(&opts.terminalMode, "terminal", false, "deprecated: use OpenTerminalExternal -path <path>")
+	fs.BoolVar(&opts.terminalEmuMode, "terminalemu", false, "deprecated: use OpenTerminalEmu -path <path> [command args...]")
 	if err := fs.Parse(part.ArgsUnquoted()[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			buf := &bytes.Buffer{}
@@ -144,6 +160,29 @@ func parseOpenExternalPath(part *toolbarparser.Part) (string, error) {
 		return "", err
 	}
 	return strings.Join(fs.Args(), " "), nil
+}
+
+func parseOpenTerminalOptions(part *toolbarparser.Part, emu bool) (string, []string, error) {
+	name := part.ArgsUnquoted()[0]
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	path := fs.String("path", "", "directory or file path; defaults to the active row's directory or the working directory")
+	fs.Usage = func() {
+		if emu {
+			fmt.Fprintf(fs.Output(), "%s [-path path] [command args...]\n", name)
+		} else {
+			fmt.Fprintf(fs.Output(), "%s [-path path]\n", name)
+		}
+		fmt.Fprintln(fs.Output(), "If path names a file, opens its directory. Relative paths use the active row's directory or the working directory.")
+		fs.PrintDefaults()
+	}
+	if err := parseFlagSetHandleUsageArgs(fs, part.ArgsUnquoted()[1:]); err != nil {
+		return "", nil, err
+	}
+	if !emu && len(fs.Args()) > 0 {
+		return "", nil, fmt.Errorf("%s: unexpected command arguments", name)
+	}
+	return *path, fs.Args(), nil
 }
 
 func openValidateModes(opts *openOptions) error {

@@ -1,6 +1,7 @@
 package internalcmds
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -129,7 +130,7 @@ func TestParseOpenOptionsHelp(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	if !strings.Contains(err.Error(), "deprecated: use OpenExternal [path or URI]") || !strings.Contains(err.Error(), "-rowForceNew") || !strings.Contains(err.Error(), "deprecated: use OpenFilemanager [path]") {
+	if !strings.Contains(err.Error(), "deprecated: use OpenExternal [path or URI]") || !strings.Contains(err.Error(), "-rowForceNew") || !strings.Contains(err.Error(), "deprecated: use OpenFilemanager [path]") || !strings.Contains(err.Error(), "deprecated: use OpenTerminalExternal") || !strings.Contains(err.Error(), "deprecated: use OpenTerminalEmu") {
 		t.Fatalf("missing usage: %v", err)
 	}
 }
@@ -170,6 +171,50 @@ func TestParseOpenExternalPath(t *testing.T) {
 	_, err := parseOpenExternalPath(parseOpenPart(t, "OpenExternal -h"))
 	if err == nil || !strings.Contains(err.Error(), "OpenExternal [path or URI]") {
 		t.Fatalf("missing usage: %v", err)
+	}
+}
+
+func TestParseOpenTerminalOptions(t *testing.T) {
+	for _, tt := range []struct {
+		src     string
+		emu     bool
+		path    string
+		args    []string
+		wantErr bool
+	}{
+		{src: "OpenTerminalExternal"},
+		{src: "OpenTerminal"},
+		{src: "OpenTerminalExternal -path /tmp", path: "/tmp"},
+		{src: "OpenTerminalExternal -path \"a b\"", path: "a b"},
+		{src: "OpenTerminalExternal top", wantErr: true},
+		{src: "OpenTerminalEmu", emu: true},
+		{src: "OpenTerminalEmu top -o x", emu: true, args: []string{"top", "-o", "x"}},
+		{src: "OpenTerminalEmu -path /tmp top", emu: true, path: "/tmp", args: []string{"top"}},
+		{src: "OpenTerminalEmu -path \"a b\" -- -cmd", emu: true, path: "a b", args: []string{"-cmd"}},
+	} {
+		path, cmdArgs, err := parseOpenTerminalOptions(parseOpenPart(t, tt.src), tt.emu)
+		if tt.wantErr {
+			if err == nil {
+				t.Fatalf("%q: expected error", tt.src)
+			}
+			continue
+		}
+		if err != nil || path != tt.path || !slices.Equal(cmdArgs, tt.args) {
+			t.Fatalf("%q: got %q, %v, %v; want %q, %v", tt.src, path, cmdArgs, err, tt.path, tt.args)
+		}
+	}
+
+	for _, tt := range []struct {
+		name string
+		emu  bool
+	}{
+		{"OpenTerminalExternal", false},
+		{"OpenTerminalEmu", true},
+	} {
+		_, _, err := parseOpenTerminalOptions(parseOpenPart(t, tt.name+" -h"), tt.emu)
+		if err == nil || !strings.Contains(err.Error(), tt.name+" [-path path]") {
+			t.Fatalf("%s: missing usage: %v", tt.name, err)
+		}
 	}
 }
 

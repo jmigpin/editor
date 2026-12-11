@@ -404,7 +404,7 @@ func (ed *Editor) setupRootToolbar() {
 		ed.triggerSessionAutoSaveText("root-toolbar")
 	})
 
-	s := "Exit | ListSessions | NewColumn | NewRow | ReopenRow | Reload | OpenFilemanager | Open -terminal | LsprotoCloseAll | Stop"
+	s := "Exit | ListSessions | NewColumn | NewRow | ReopenRow | Reload | OpenFilemanager | OpenTerminalExternal | LsprotoCloseAll | Stop"
 	tb.SetStrClearHistory(s)
 }
 
@@ -433,8 +433,8 @@ func (ed *Editor) defaultMainMenuText() string {
 		"Open -h",
 		"OpenExternal",
 		"OpenFilemanager",
-		"Open -terminal",
-		"Open -terminalemu",
+		"OpenTerminalExternal",
+		"OpenTerminalEmu",
 		"Run -h",
 		"SaveSession -h",
 		"SortTextLines -h",
@@ -458,9 +458,9 @@ func (ed *Editor) defaultMainMenuText() string {
 		"Open",                              // using -h
 		"OpenExternal",                      // included above
 		"OpenFilemanager",                   // included above
-		"OpenTerminal",                      // unified under Open
-		"OpenTerminalEmu",                   // unified under Open
-		"OpenTerminalExternal",              // alias OpenTerminal
+		"OpenTerminal",                      // alias OpenTerminalExternal
+		"OpenTerminalEmu",                   // included above
+		"OpenTerminalExternal",              // included above
 		"Run",                               // using -h
 		"SaveSession",                       // using -h
 	}

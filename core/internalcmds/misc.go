@@ -224,25 +224,6 @@ func Clear(args *core.InternalCmdArgs) error {
 
 //----------
 
-func OpenTerminalExternal(args *core.InternalCmdArgs) error {
-	opts := &openOptions{terminalMode: true}
-	return openRun(args, opts)
-}
-
-func OpenTerminalEmu(args *core.InternalCmdArgs) error {
-	opts := &openOptions{terminalEmuMode: true}
-	shellArgs := []string{}
-	if len(args.Part.Args) > 1 {
-		for _, arg := range args.Part.Args[1:] {
-			shellArgs = append(shellArgs, arg.UnquotedString())
-		}
-	}
-	opts.args = shellArgs
-	return openRun(args, opts)
-}
-
-//----------
-
 func GoDebug(args *core.InternalCmdArgs) error {
 	args2 := args.Part.ArgsUnquoted()
 
