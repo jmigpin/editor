@@ -26,6 +26,14 @@ func Open(args *core.InternalCmdArgs) error {
 	return openRun(args, opts)
 }
 
+func OpenFilemanager(args *core.InternalCmdArgs) error {
+	path, err := parseOpenFilemanagerPath(args.Part)
+	if err != nil {
+		return err
+	}
+	return openFilemanagerPath(args, path)
+}
+
 func openRun(args *core.InternalCmdArgs, opts *openOptions) error {
 	switch {
 	case opts.rowMode:
@@ -69,7 +77,7 @@ func parseOpenOptions(part *toolbarparser.Part) (*openOptions, error) {
 	fs.BoolVar(&opts.rowMode, "row", false, "open a file or directory in an editor row (files may include :line[:column]); reuse an existing row when suitable (default)")
 	fs.BoolVar(&opts.rowForceNew, "rowForceNew", false, "always open a new row (only in row mode)")
 	fs.BoolVar(&opts.externalMode, "external", false, "open with the preferred external application")
-	fs.BoolVar(&opts.filemanagerMode, "filemanager", false, "open with the external file manager")
+	fs.BoolVar(&opts.filemanagerMode, "filemanager", false, "deprecated: use OpenFilemanager [path]")
 	fs.BoolVar(&opts.terminalMode, "terminal", false, "open an external terminal at the path directory")
 	fs.BoolVar(&opts.terminalEmuMode, "terminalemu", false, "open an internal terminal emulator at the path directory")
 	if err := fs.Parse(part.ArgsUnquoted()[1:]); err != nil {
@@ -100,6 +108,20 @@ func parseOpenOptions(part *toolbarparser.Part) (*openOptions, error) {
 		opts.path = strings.Join(remaining, " ")
 	}
 	return opts, nil
+}
+
+func parseOpenFilemanagerPath(part *toolbarparser.Part) (string, error) {
+	fs := flag.NewFlagSet("OpenFilemanager", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "OpenFilemanager [path]")
+		fmt.Fprintln(fs.Output(), "Opens the file manager at the path directory. Without a path, uses the active row's directory or the working directory.")
+		fmt.Fprintln(fs.Output(), "Relative paths use the active row's directory or the working directory.")
+	}
+	if err := parseFlagSetHandleUsageArgs(fs, part.ArgsUnquoted()[1:]); err != nil {
+		return "", err
+	}
+	return strings.Join(fs.Args(), " "), nil
 }
 
 func openValidateModes(opts *openOptions) error {

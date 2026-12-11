@@ -224,11 +224,6 @@ func Clear(args *core.InternalCmdArgs) error {
 
 //----------
 
-func OpenFilemanager(args *core.InternalCmdArgs) error {
-	opts := &openOptions{filemanagerMode: true}
-	return openRun(args, opts)
-}
-
 func OpenTerminalExternal(args *core.InternalCmdArgs) error {
 	opts := &openOptions{terminalMode: true}
 	return openRun(args, opts)

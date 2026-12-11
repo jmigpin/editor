@@ -404,7 +404,7 @@ func (ed *Editor) setupRootToolbar() {
 		ed.triggerSessionAutoSaveText("root-toolbar")
 	})
 
-	s := "Exit | ListSessions | NewColumn | NewRow | ReopenRow | Reload | Open -filemanager | Open -terminal | LsprotoCloseAll | Stop"
+	s := "Exit | ListSessions | NewColumn | NewRow | ReopenRow | Reload | OpenFilemanager | Open -terminal | LsprotoCloseAll | Stop"
 	tb.SetStrClearHistory(s)
 }
 
@@ -431,7 +431,7 @@ func (ed *Editor) defaultMainMenuText() string {
 		"GoDebug -h", "GoDebug run -h", "GoDebug connect -h",
 		"ListDir -h",
 		"Open -h",
-		"Open -filemanager",
+		"OpenFilemanager",
 		"Open -terminal",
 		"Open -terminalemu",
 		"Run -h",
@@ -456,7 +456,7 @@ func (ed *Editor) defaultMainMenuText() string {
 		"LsprotoCallHierarchyOutgoingCalls", // alias LsprotoCallees
 		"Open",                              // using -h
 		"OpenExternal",                      // unified under Open
-		"OpenFilemanager",                   // unified under Open
+		"OpenFilemanager",                   // included above
 		"OpenTerminal",                      // unified under Open
 		"OpenTerminalEmu",                   // unified under Open
 		"OpenTerminalExternal",              // alias OpenTerminal

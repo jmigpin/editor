@@ -129,7 +129,26 @@ func TestParseOpenOptionsHelp(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	if !strings.Contains(err.Error(), "-external") || !strings.Contains(err.Error(), "-rowForceNew") {
+	if !strings.Contains(err.Error(), "-external") || !strings.Contains(err.Error(), "-rowForceNew") || !strings.Contains(err.Error(), "deprecated: use OpenFilemanager [path]") {
+		t.Fatalf("missing usage: %v", err)
+	}
+}
+
+func TestParseOpenFilemanagerPath(t *testing.T) {
+	for _, tt := range []struct{ src, want string }{
+		{"OpenFilemanager", ""},
+		{"OpenFilemanager a/b", "a/b"},
+		{"OpenFilemanager a file.txt", "a file.txt"},
+		{"OpenFilemanager \"a file.txt\"", "a file.txt"},
+	} {
+		path, err := parseOpenFilemanagerPath(parseOpenPart(t, tt.src))
+		if err != nil || path != tt.want {
+			t.Fatalf("%q: got %q, %v; want %q", tt.src, path, err, tt.want)
+		}
+	}
+
+	_, err := parseOpenFilemanagerPath(parseOpenPart(t, "OpenFilemanager -h"))
+	if err == nil || !strings.Contains(err.Error(), "OpenFilemanager [path]") {
 		t.Fatalf("missing usage: %v", err)
 	}
 }
