@@ -431,6 +431,7 @@ func (ed *Editor) defaultMainMenuText() string {
 		"GoDebug -h", "GoDebug run -h", "GoDebug connect -h",
 		"ListDir -h",
 		"Open -h",
+		"OpenExternal",
 		"OpenFilemanager",
 		"Open -terminal",
 		"Open -terminalemu",
@@ -455,7 +456,7 @@ func (ed *Editor) defaultMainMenuText() string {
 		"LsprotoCallHierarchyIncomingCalls", // alias LsprotoCallers
 		"LsprotoCallHierarchyOutgoingCalls", // alias LsprotoCallees
 		"Open",                              // using -h
-		"OpenExternal",                      // unified under Open
+		"OpenExternal",                      // included above
 		"OpenFilemanager",                   // included above
 		"OpenTerminal",                      // unified under Open
 		"OpenTerminalEmu",                   // unified under Open

@@ -34,6 +34,14 @@ func OpenFilemanager(args *core.InternalCmdArgs) error {
 	return openFilemanagerPath(args, path)
 }
 
+func OpenExternal(args *core.InternalCmdArgs) error {
+	path, err := parseOpenExternalPath(args.Part)
+	if err != nil {
+		return err
+	}
+	return openExternalPath(args, path)
+}
+
 func openRun(args *core.InternalCmdArgs, opts *openOptions) error {
 	switch {
 	case opts.rowMode:
@@ -76,7 +84,7 @@ func parseOpenOptions(part *toolbarparser.Part) (*openOptions, error) {
 	opts := &openOptions{}
 	fs.BoolVar(&opts.rowMode, "row", false, "open a file or directory in an editor row (files may include :line[:column]); reuse an existing row when suitable (default)")
 	fs.BoolVar(&opts.rowForceNew, "rowForceNew", false, "always open a new row (only in row mode)")
-	fs.BoolVar(&opts.externalMode, "external", false, "open with the preferred external application")
+	fs.BoolVar(&opts.externalMode, "external", false, "deprecated: use OpenExternal [path or URI]")
 	fs.BoolVar(&opts.filemanagerMode, "filemanager", false, "deprecated: use OpenFilemanager [path]")
 	fs.BoolVar(&opts.terminalMode, "terminal", false, "open an external terminal at the path directory")
 	fs.BoolVar(&opts.terminalEmuMode, "terminalemu", false, "open an internal terminal emulator at the path directory")
@@ -116,6 +124,20 @@ func parseOpenFilemanagerPath(part *toolbarparser.Part) (string, error) {
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "OpenFilemanager [path]")
 		fmt.Fprintln(fs.Output(), "Opens the file manager at the path directory. Without a path, uses the active row's directory or the working directory.")
+		fmt.Fprintln(fs.Output(), "Relative paths use the active row's directory or the working directory.")
+	}
+	if err := parseFlagSetHandleUsageArgs(fs, part.ArgsUnquoted()[1:]); err != nil {
+		return "", err
+	}
+	return strings.Join(fs.Args(), " "), nil
+}
+
+func parseOpenExternalPath(part *toolbarparser.Part) (string, error) {
+	fs := flag.NewFlagSet("OpenExternal", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "OpenExternal [path or URI]")
+		fmt.Fprintln(fs.Output(), "Opens a path or URI with the preferred external application. Without an argument, uses the active row's name.")
 		fmt.Fprintln(fs.Output(), "Relative paths use the active row's directory or the working directory.")
 	}
 	if err := parseFlagSetHandleUsageArgs(fs, part.ArgsUnquoted()[1:]); err != nil {

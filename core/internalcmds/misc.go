@@ -241,11 +241,6 @@ func OpenTerminalEmu(args *core.InternalCmdArgs) error {
 	return openRun(args, opts)
 }
 
-func OpenExternal(args *core.InternalCmdArgs) error {
-	opts := &openOptions{externalMode: true}
-	return openRun(args, opts)
-}
-
 //----------
 
 func GoDebug(args *core.InternalCmdArgs) error {

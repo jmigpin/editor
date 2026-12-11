@@ -129,7 +129,7 @@ func TestParseOpenOptionsHelp(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	if !strings.Contains(err.Error(), "-external") || !strings.Contains(err.Error(), "-rowForceNew") || !strings.Contains(err.Error(), "deprecated: use OpenFilemanager [path]") {
+	if !strings.Contains(err.Error(), "deprecated: use OpenExternal [path or URI]") || !strings.Contains(err.Error(), "-rowForceNew") || !strings.Contains(err.Error(), "deprecated: use OpenFilemanager [path]") {
 		t.Fatalf("missing usage: %v", err)
 	}
 }
@@ -149,6 +149,26 @@ func TestParseOpenFilemanagerPath(t *testing.T) {
 
 	_, err := parseOpenFilemanagerPath(parseOpenPart(t, "OpenFilemanager -h"))
 	if err == nil || !strings.Contains(err.Error(), "OpenFilemanager [path]") {
+		t.Fatalf("missing usage: %v", err)
+	}
+}
+
+func TestParseOpenExternalPath(t *testing.T) {
+	for _, tt := range []struct{ src, want string }{
+		{"OpenExternal", ""},
+		{"OpenExternal a/b", "a/b"},
+		{"OpenExternal a file.txt", "a file.txt"},
+		{"OpenExternal \"a file.txt\"", "a file.txt"},
+		{"OpenExternal https://example.com/a", "https://example.com/a"},
+	} {
+		path, err := parseOpenExternalPath(parseOpenPart(t, tt.src))
+		if err != nil || path != tt.want {
+			t.Fatalf("%q: got %q, %v; want %q", tt.src, path, err, tt.want)
+		}
+	}
+
+	_, err := parseOpenExternalPath(parseOpenPart(t, "OpenExternal -h"))
+	if err == nil || !strings.Contains(err.Error(), "OpenExternal [path or URI]") {
 		t.Fatalf("missing usage: %v", err)
 	}
 }
