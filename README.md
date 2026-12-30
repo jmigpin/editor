@@ -734,11 +734,12 @@ The measuring of space is done as follows:
 	- Acme editor: https://www.youtube.com/watch?v=dP1xVpMPn8M 
 
 ## Releases
-- 2026/12/07: v3.15.0 (in development; 79 commits so far)
+- 2026/12/30: v3.15.0 (83 commits)
 	- added `FindFiles` with recursive searches, open-row filename flashes and `ctrl`+`shift`+`f`
 	- added row-specific `$fontFallback` fonts and limited variable highlighting to effective scopes
 	- added contextual textarea actions and `Run -textareaSelection`, with reliable multiline script and argument reruns (#97)
 	- added `Open -rowForceNew` and support for opening paths without an active row (#103, #119)
+	- restored `OpenExternal`, `OpenFilemanager`, `OpenTerminalExternal` and `OpenTerminalEmu` as primary commands while keeping the old `Open` modes for compatibility
 	- added recent-save ordering for sessions and `ResetMainMenu`
 	- improved XKB layout, dead-key and Compose handling; deprecated `-usemultikey` (#82, #83, #95)
 	- added terminal F1-F12 keys, automatic mouse ownership and X10 mouse reporting
